@@ -27,6 +27,7 @@ const sketch = (p: p5) => {
 
   function drawObstacles() {
     p.stroke("#ffffff");
+    p.strokeWeight(3)
     p.fill("#000000");
 
     for (const obstacle of obstacles) {
