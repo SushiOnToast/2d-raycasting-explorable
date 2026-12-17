@@ -2,14 +2,14 @@ import p5 from "p5";
 import "./style.css";
 import { CANVAS_HEIGHT, CANVAS_WIDTH, GRID_SIZE } from "./playground/settings";
 
-type Obstacle = {
-  x: number;
-  y: number;
-};
+import { createWorld } from "./playground/world";
+import { addTile, removeTile } from "./playground/editor";
+import type { Edge } from "./playground/types";
+
 
 const sketch = (p: p5) => {
-  // world state
-  const obstacles: Obstacle[] = [];
+  const world = createWorld();
+  var solidMode = false;
 
   p.setup = () => {
     const canvas = p.createCanvas(CANVAS_WIDTH, CANVAS_HEIGHT);
@@ -18,66 +18,67 @@ const sketch = (p: p5) => {
     p.frameRate(60);
   };
 
+  function drawTiles() {
+    p.noStroke();
+    p.fill(solidMode ? "red" : "black");
+
+    for (const tile of world.tiles) {
+      p.rect(tile.x, tile.y, GRID_SIZE, GRID_SIZE);
+    }
+  }
+
+  function drawEdges(edges: Edge[]) {
+    p.stroke("white");
+    p.strokeWeight(3);
+
+    for (const edge of edges) {
+      p.line(
+        edge.start.x,
+        edge.start.y,
+        edge.end.x,
+        edge.end.y,
+      );
+    }
+  }
+
+
   p.draw = () => {
-    // pg.flip()
     p.background("#000000");
 
-    drawObstacles();
+    drawTiles();
+    drawEdges(world.edges);
   };
 
-  function drawObstacles() {
-    p.stroke("#ffffff");
-    p.strokeWeight(3)
-    p.fill("#000000");
-
-    for (const obstacle of obstacles) {
-      p.rect(obstacle.x, obstacle.y, GRID_SIZE, GRID_SIZE);
-    }
-  }
-
-  function placeObstacle() {
-    // Only allow placement inside the canvas
-    if (
-      p.mouseX < 0 ||
-      p.mouseX >= CANVAS_WIDTH ||
-      p.mouseY < 0 ||
-      p.mouseY >= CANVAS_HEIGHT
-    ) {
-      return;
-    }
-
-    // Snap mouse position to grid
-    const gridX = Math.floor(p.mouseX / GRID_SIZE) * GRID_SIZE;
-    const gridY = Math.floor(p.mouseY / GRID_SIZE) * GRID_SIZE;
-
-    // Check whether this tile already exists
-    const alreadyExists = obstacles.some(
-      (obstacle) => obstacle.x === gridX && obstacle.y === gridY,
-    );
-
-    if (!alreadyExists) {
-      obstacles.push({
-        x: gridX,
-        y: gridY,
-      });
-
-      console.log("Mouse:", p.mouseX, p.mouseY);
-      console.log("Placing obstacle!");
-    }
-  }
-
-  // events
   p.mousePressed = () => {
     if (p.mouseButton.left) {
-      placeObstacle();
+      addTile(world, p.mouseX, p.mouseY);
     }
+
+    if (p.mouseButton.right) {
+      removeTile(world, p.mouseX, p.mouseY);
+    }
+
+    return false;
   };
 
   p.mouseDragged = () => {
     if (p.mouseButton.left) {
-      placeObstacle();
+      addTile(world, p.mouseX, p.mouseY);
     }
+
+    if (p.mouseButton.right) {
+      removeTile(world, p.mouseX, p.mouseY);
+    }
+
+    return false;
   };
+
+  p.keyPressed = () => {
+    if (p.key === " ") {
+      solidMode = !solidMode
+      return false; // preventing any default behaviour
+    }
+  }
 };
 
 new p5(sketch);
