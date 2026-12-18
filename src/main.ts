@@ -6,6 +6,7 @@ import { createWorld } from "./playground/world";
 import { addTile, removeTile } from "./playground/editor";
 import type { Edge } from "./playground/types";
 import { calculateVisibilityPolygon } from "./playground/raycaster/optimised/raycaster";
+import { calculateVisibilityPolygon as calculateOriginalVisibilityPolygon } from "./playground/raycaster/original/raycaster";
 import {
   drawRays,
   drawVisibilityPolygon,
@@ -13,15 +14,21 @@ import {
 
 let showRays = false;
 let showVisibilityPolygon = true;
+let optimised = false;
 
+const versionButton = document.querySelector<HTMLButtonElement>("#toggle-version")!;
 const raysButton = document.querySelector<HTMLButtonElement>("#toggle-rays")!;
-
 const polygonButton =
   document.querySelector<HTMLButtonElement>("#toggle-polygon")!;
 
 raysButton.addEventListener("click", () => {
   showRays = !showRays;
   raysButton.textContent = showRays ? "Hide rays" : "Show rays";
+});
+
+versionButton.addEventListener("click", () => {
+  optimised = !optimised;
+  versionButton.textContent = optimised ? "Use Original Version" : "Use Optimised Version";
 });
 
 polygonButton.addEventListener("click", () => {
@@ -68,7 +75,7 @@ const sketch = (p: p5) => {
 
   function drawRaycasting() {
     const mousePos = { x: p.mouseX, y: p.mouseY };
-    const visibilityHits = calculateVisibilityPolygon(mousePos, world.edges);
+    const visibilityHits = optimised ? calculateVisibilityPolygon(mousePos, world.edges) : calculateOriginalVisibilityPolygon(mousePos, world.edges);
 
     if (showVisibilityPolygon) {
       drawVisibilityPolygon(p, visibilityHits);
