@@ -1,9 +1,13 @@
+
 import type { Edge, Point, Tile } from "./types";
 import { GRID_SIZE, CANVAS_HEIGHT, CANVAS_WIDTH } from "./settings";
 
-export function getTileEdges(tile: Tile): Edge[] {
+export function getTileEdges(
+  tile: Tile,
+  gridSize: number = GRID_SIZE,
+): Edge[] {
   const { x, y } = tile;
-  const size = GRID_SIZE;
+  const size = gridSize;
 
   const topLeft: Point = { x, y };
   const topRight: Point = { x: x + size, y };
@@ -18,7 +22,7 @@ export function getTileEdges(tile: Tile): Edge[] {
   ];
 }
 
-// we make edge {point1, point2} the same as edge {point2, point1}
+// We make edge {point1, point2} the same as edge {point2, point1}.
 function normaliseEdge(edge: Edge): string {
   const points = [edge.start, edge.end]
     .map((point) => [
@@ -33,15 +37,16 @@ function normaliseEdge(edge: Edge): string {
 export function getAdjacentTiles(
   tile: Tile,
   tiles: Tile[],
+  gridSize: number = GRID_SIZE,
 ): Tile[] {
   return tiles.filter((other) => {
     if (tile.x === other.x && tile.y === other.y) return false;
 
     return (
       (tile.x === other.x &&
-        Math.abs(tile.y - other.y) === GRID_SIZE) ||
+        Math.abs(tile.y - other.y) === gridSize) ||
       (tile.y === other.y &&
-        Math.abs(tile.x - other.x) === GRID_SIZE)
+        Math.abs(tile.x - other.x) === gridSize)
     );
   });
 }
@@ -49,15 +54,16 @@ export function getAdjacentTiles(
 export function getRelevantEdges(
   tile: Tile,
   tiles: Tile[],
+  gridSize: number = GRID_SIZE,
 ): Edge[] {
-  const allEdges = getTileEdges(tile);
-  const adjacentTiles = getAdjacentTiles(tile, tiles);
+  const allEdges = getTileEdges(tile, gridSize);
+  const adjacentTiles = getAdjacentTiles(tile, tiles, gridSize);
 
   return allEdges.filter((edge) => {
     const normalised = normaliseEdge(edge);
 
     for (const adjacent of adjacentTiles) {
-      const adjacentEdges = getTileEdges(adjacent);
+      const adjacentEdges = getTileEdges(adjacent, gridSize);
 
       const isShared = adjacentEdges.some(
         (adjacentEdge) =>
@@ -87,19 +93,20 @@ export function deduplicateEdges(edges: Edge[]): Edge[] {
   return uniqueEdges;
 }
 
-export function mergeEdges(edges: Edge[]): Edge[] {
+export function mergeEdges(
+  edges: Edge[],
+  gridSize: number = GRID_SIZE,
+): Edge[] {
   const horizontalLines = new Map<number, [number, number][]>();
   const verticalLines = new Map<number, [number, number][]>();
 
-  // Snap coordinates to grid positions.
   function snap(point: Point): Point {
     return {
-      x: Math.floor(point.x / GRID_SIZE) * GRID_SIZE,
-      y: Math.floor(point.y / GRID_SIZE) * GRID_SIZE,
+      x: Math.floor(point.x / gridSize) * gridSize,
+      y: Math.floor(point.y / gridSize) * gridSize,
     };
   }
 
-  // Group edges by their horizontal or vertical coordinate.
   for (const edge of edges) {
     const p1 = snap(edge.start);
     const p2 = snap(edge.end);
@@ -125,7 +132,6 @@ export function mergeEdges(edges: Edge[]): Edge[] {
     }
   }
 
-  // Merge overlapping or touching segments.
   function mergeLineSegments(
     segments: [number, number][],
   ): [number, number][] {
@@ -154,7 +160,6 @@ export function mergeEdges(edges: Edge[]): Edge[] {
 
   const mergedEdges: Edge[] = [];
 
-  // Reconstruct horizontal edges.
   for (const [y, segments] of horizontalLines) {
     for (const [x1, x2] of mergeLineSegments(segments)) {
       mergedEdges.push({
@@ -164,7 +169,6 @@ export function mergeEdges(edges: Edge[]): Edge[] {
     }
   }
 
-  // Reconstruct vertical edges.
   for (const [x, segments] of verticalLines) {
     for (const [y1, y2] of mergeLineSegments(segments)) {
       mergedEdges.push({
@@ -178,14 +182,14 @@ export function mergeEdges(edges: Edge[]): Edge[] {
 }
 
 // Generate the four edges of the canvas boundary.
-function getScreenEdges(): Edge[] {
+function getScreenEdges(
+  canvasWidth: number = CANVAS_WIDTH,
+  canvasHeight: number = CANVAS_HEIGHT,
+): Edge[] {
   const topLeft = { x: 0, y: 0 };
-  const topRight = { x: CANVAS_WIDTH, y: 0 };
-  const bottomRight = {
-    x: CANVAS_WIDTH,
-    y: CANVAS_HEIGHT,
-  };
-  const bottomLeft = { x: 0, y: CANVAS_HEIGHT };
+  const topRight = { x: canvasWidth, y: 0 };
+  const bottomRight = { x: canvasWidth, y: canvasHeight };
+  const bottomLeft = { x: 0, y: canvasHeight };
 
   return [
     { start: topLeft, end: topRight },
@@ -196,17 +200,22 @@ function getScreenEdges(): Edge[] {
 }
 
 // Generate all exposed obstacle edges and screen boundaries.
-export function getAllRelevantEdges(tiles: Tile[]): Edge[] {
+export function getAllRelevantEdges(
+  tiles: Tile[],
+  gridSize: number = GRID_SIZE,
+  canvasWidth: number = CANVAS_WIDTH,
+  canvasHeight: number = CANVAS_HEIGHT,
+): Edge[] {
   let edges: Edge[] = [];
 
   for (const tile of tiles) {
-    edges.push(...getRelevantEdges(tile, tiles));
+    edges.push(...getRelevantEdges(tile, tiles, gridSize));
   }
 
-  edges.push(...getScreenEdges());
+  edges.push(...getScreenEdges(canvasWidth, canvasHeight));
 
   edges = deduplicateEdges(edges);
-  edges = mergeEdges(edges);
+  edges = mergeEdges(edges, gridSize);
 
   return edges;
 }

@@ -1,6 +1,6 @@
-import type { Point } from "../../types";
+import type { Point } from "../types";
 import type p5 from "p5";
-import type { RayHit } from "./raycaster";
+import type { RayHit } from "./optimised/raycaster";
 
 export function drawVisibilityPolygon(
   p: p5,
