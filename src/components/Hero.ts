@@ -50,10 +50,10 @@ export function mountHero() {
     function drawLightSource() {
       p.noStroke();
 
-      p.fill(255, 235, 150);
+      p.fill(255, 229, 0);
       p.circle(lightPosition.x, lightPosition.y, 12);
 
-      p.fill(255, 220, 80, 100);
+      p.fill(255, 229, 0, 100);
       p.circle(lightPosition.x, lightPosition.y, 22);
     }
 
