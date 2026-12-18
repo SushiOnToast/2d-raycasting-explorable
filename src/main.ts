@@ -5,11 +5,36 @@ import { CANVAS_HEIGHT, CANVAS_WIDTH, GRID_SIZE } from "./playground/settings";
 import { createWorld } from "./playground/world";
 import { addTile, removeTile } from "./playground/editor";
 import type { Edge } from "./playground/types";
+import { calculateVisibilityPolygon } from "./playground/raycaster/optimised/raycaster";
+import {
+  drawRays,
+  drawVisibilityPolygon,
+} from "./playground/raycaster/optimised/renderer";
 
+let showRays = false;
+let showVisibilityPolygon = true;
+
+const raysButton = document.querySelector<HTMLButtonElement>("#toggle-rays")!;
+
+const polygonButton =
+  document.querySelector<HTMLButtonElement>("#toggle-polygon")!;
+
+raysButton.addEventListener("click", () => {
+  showRays = !showRays;
+  raysButton.textContent = showRays ? "Hide rays" : "Show rays";
+});
+
+polygonButton.addEventListener("click", () => {
+  showVisibilityPolygon = !showVisibilityPolygon;
+  polygonButton.textContent = showVisibilityPolygon
+    ? "Hide visibility polygon"
+    : "Show visibility polygon";
+});
 
 const sketch = (p: p5) => {
   const world = createWorld();
-  var solidMode = false;
+
+  let solidMode = false;
 
   p.setup = () => {
     const canvas = p.createCanvas(CANVAS_WIDTH, CANVAS_HEIGHT);
@@ -32,21 +57,38 @@ const sketch = (p: p5) => {
     p.strokeWeight(3);
 
     for (const edge of edges) {
-      p.line(
-        edge.start.x,
-        edge.start.y,
-        edge.end.x,
-        edge.end.y,
-      );
+      p.line(edge.start.x, edge.start.y, edge.end.x, edge.end.y);
     }
   }
 
+  function drawWorld() {
+    drawTiles();
+    drawEdges(world.edges);
+  }
+
+  function drawRaycasting() {
+    const mousePos = { x: p.mouseX, y: p.mouseY };
+    const visibilityHits = calculateVisibilityPolygon(mousePos, world.edges);
+
+    if (showVisibilityPolygon) {
+      drawVisibilityPolygon(p, visibilityHits);
+    }
+
+    if (showRays) {
+      drawRays(p, visibilityHits, mousePos);
+    }
+  }
 
   p.draw = () => {
     p.background("#000000");
 
-    drawTiles();
-    drawEdges(world.edges);
+    if (!solidMode) {
+      drawWorld();
+      drawRaycasting();
+    } else {
+      drawRaycasting();
+      drawWorld();
+    }
   };
 
   p.mousePressed = () => {
@@ -75,10 +117,10 @@ const sketch = (p: p5) => {
 
   p.keyPressed = () => {
     if (p.key === " ") {
-      solidMode = !solidMode
+      solidMode = !solidMode;
       return false; // preventing any default behaviour
     }
-  }
+  };
 };
 
 new p5(sketch);
