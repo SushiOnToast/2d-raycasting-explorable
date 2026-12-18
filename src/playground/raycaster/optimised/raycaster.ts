@@ -13,38 +13,40 @@ function crossProduct(a: Point, b: Point): number {
 // find where ray intersects a line
 function getRayIntersection(
   origin: Point,
-  direction: Point,
+  rayDir: Point,
   edge: Edge,
 ): Point | null {
-  const segmentDirection: Point = {
+  const lineDir: Point = {
     x: edge.end.x - edge.start.x,
     y: edge.end.y - edge.start.y,
   };
 
-  const originToStart: Point = {
+  const startToOrigin: Point = {
     x: edge.start.x - origin.x,
     y: edge.start.y - origin.y,
   };
 
-  const cross = crossProduct(direction, segmentDirection);
+  // cross of direction vectors
+  const cross = crossProduct(rayDir, lineDir);
 
   // check if lines are parallel, means the ray does not intersect
   if (Math.abs(cross) < 0.0000001) {
     return null;
   }
 
-  const rayDistance = crossProduct(originToStart, segmentDirection) / cross;
+  // how far along the ray the hit occurs
+  const rayDistance = crossProduct(startToOrigin, lineDir) / cross;
+  // how far along the line the hit accours (this should be a float)
+  const segmentPosition = crossProduct(startToOrigin, rayDir) / cross;
 
-  const segmentPosition = crossProduct(originToStart, direction) / cross;
-
-  // we want intersection to be in front of player
+  // we want intersection to be in front of player so we skip negative distances and anything outside of edge
   if (rayDistance < 0 || segmentPosition < 0 || segmentPosition > 1) {
     return null;
   }
 
   return {
-    x: origin.x + direction.x * rayDistance,
-    y: origin.y + direction.y * rayDistance,
+    x: origin.x + rayDir.x * rayDistance,
+    y: origin.y + rayDir.y * rayDistance,
   };
 }
 
