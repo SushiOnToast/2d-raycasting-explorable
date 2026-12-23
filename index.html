@@ -17,25 +17,42 @@
     <div id="hero-overlay">
       <div>
         <p>2D Raycasting is a technique that is used to simulate visibility regions, or the way light interacts with its
-        environment.</p>
+          environment.</p>
         <button id="view-demo">View Demo</button>
       </div>
-      
+
     </div>
   </section>
   <main id="app">
 
-    <section class="demo-window">
+    <section>
       <div class="demo-header">
         <span>Playground</span>
         <span>2D MAP</span>
       </div>
-      <div class="controls">
-        <button id="toggle-version">Use Optimised Version</button>
-        <button id="toggle-rays">Hide rays</button>
-        <button id="toggle-polygon">Hide visibility polygon</button>
+      <div id="split-div">
+        <div>
+          <p>Your cursor is the "light source" move it around to see how it interacts with the tiles!</p>
+          <p>Left Click - Place Tile</p>
+          <p>Right Click - Remove Tile</p>
+          <div class="controls">
+            <button id="toggle-rays">Hide rays</button>
+            <button id="toggle-polygon">Hide visibility polygon</button>
+          </div>
+        </div>
+        <div>
+          <button id="toggle-version">Use Optimised Version</button>
+
+          <div id="version-details">
+
+            <p id="version-desc">This version uses inefficient raycasting, where a set number of rays are emitted and
+              collisions are detected by checking at intervals along the ray, known as "ray marching".</p>
+          </div>
+          <div class="demo-window" id="canvas-container"></div>
+        </div>
+
       </div>
-      <div id="canvas-container"></div>
+
     </section>
   </main>
   <script type="module" src="/src/main.ts"></script>

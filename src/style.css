@@ -88,38 +88,31 @@ body {
   box-shadow: 0px 0px 0px black;
 }
 
-/* Main explainer section */
-.app {
-  min-height: 100vh;
+#split-div {
   display: grid;
-  place-items: center;
-  padding: 24px;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  width: 100%;
+  align-items: start;
 }
 
-.demo-window {
-  width: min(800px, 100%);
-  padding: 12px;
-  border-radius: 12px;
+#split-div > div {
+  min-width: 0;
 }
 
-.demo-header {
+#split-div > div:last-child {
   display: flex;
-  justify-content: space-between;
-  padding: 8px 4px 12px;
-  font-size: 12px;
-  letter-spacing: 1px;
+  flex-direction: column;
+  gap: 16px;
 }
 
-#canvas-container {
-  display: flex;
-  justify-content: center;
-  overflow: hidden;
-  background: #000000;
-  border-radius: 6px;
+#split-div .demo-window {
+  width: 100%;
 }
 
-#canvas-container canvas {
-  display: block;
-  max-width: 100%;
-  height: auto;
+@media (max-width: 768px) {
+  #split-div {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
 }
